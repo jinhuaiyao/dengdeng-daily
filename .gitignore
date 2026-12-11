@@ -1,0 +1,29 @@
+# 真实配置（含路径、Mac 地址）：只提交 config.example.toml
+config*.toml
+!config.example.toml
+
+# 孩子的照片、人脸库、识别结果、视频
+photos/
+photos_excluded/
+work/
+work_*/
+archive/
+clips/
+*.npz
+*.db
+*.mp4
+*.jpg
+*.jpeg
+*.JPG
+*.png
+!docs/*.png
+
+# 公众号文章草稿
+article/
+
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.lock
+*.log

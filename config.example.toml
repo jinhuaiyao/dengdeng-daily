@@ -1,0 +1,53 @@
+# 等等每日合集 —— 配置文件示例
+# 复制成 config.toml 再改；处理历史录像再复制一份 config_history.toml，只改三个路径
+# 路径请按小主机上的实际位置修改（支持 ~）
+
+name = "等等"             # 孩子的名字：合集文件名、封面文字、相簿名里会用到
+
+# unifi-protect-backup 下载片段的目录（即 docker-compose 里挂载的 ./clips）
+clips_dir = "~/protect-backup/clips"
+
+# 识别结果、缩略图、人脸库放这里
+work_dir = "~/dengdeng/work"
+
+# 每日合集输出目录（永久保存，建议另做异地备份）
+archive_dir = "~/dengdeng/archive"
+
+# 等等的登记照片目录（15–20 张 jpg/png，不同角度、光线、表情）
+photos_dir = "~/dengdeng/photos"
+
+[scan]
+sample_fps = 1.0          # 每秒抽几帧做识别；1 足够，2 更准但慢一倍
+threshold = 0.42          # 相似度阈值。误认多就调高(0.45~0.5)，漏认多就调低(0.36~0.40)
+min_face_px = 36          # 人脸短边小于这个像素就忽略（太远太糊，容易误认）
+det_size = 640            # 检测输入尺寸；摄像头离人远可以试 960
+threads = 8               # 识别用几个 CPU 线程。0 = 用满所有核（快约 25%，但 load 会冲到 30）
+providers = ["CPUExecutionProvider"]   # 有 NVIDIA 显卡可改 ["CUDAExecutionProvider", "CPUExecutionProvider"]
+
+[highlight]
+target_seconds = 120      # 合集目标时长
+min_seconds = 60
+max_seconds = 180
+pad_before = 2.0          # 每段命中前多留几秒
+pad_after = 3.0           # 每段命中后多留几秒
+merge_gap = 5.0           # 两次命中间隔小于这个秒数就并成一段
+min_segment = 4.0         # 单段最短
+max_segment = 15.0        # 单段最长（太长会挤掉一天里其他时刻）
+width = 1280
+height = 720
+# 每段左下角打"日期 时间 摄像头名"。G4 Instant 画面左上角自带时间，所以关掉了
+show_label = false
+# 片头封面的日期、以及上面的标签都需要中文字体；文件不存在就自动不打字
+# Debian/Ubuntu: sudo apt install fonts-noto-cjk
+font = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+
+# 把合集推送到 Mac 的"照片"App（iCloud 照片会同步到 iPhone）。host 留空就不推送
+[photos_push]
+host = ""                  # 小主机能免密 ssh 过去的 Mac（IP、user@IP 或 ~/.ssh/config 里的别名）
+album = "等等每日合集"       # 相簿名，没有会自动新建
+inbox = "dengdeng-inbox"   # Mac 上 ~ 下的中转目录，导入后文件会删掉
+
+# 摄像头名显示映射（可选）：左边是 Protect 里的名字，右边是合集里显示的名字
+[camera_names]
+# "G5 Flex Living" = "客厅"
+# "G5 Flex Study" = "书房"
